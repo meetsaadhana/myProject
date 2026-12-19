@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>School table</title>
+  <style>
+    body {
+      max-width: 900px;
+      margin: 3rem auto;
+      padding: 0 1rem;
+      color: #172033;
+      font-family: Arial, sans-serif;
+    }
+
+    h1 {
+      margin-bottom: 0.5rem;
+    }
+
+    #status {
+      min-height: 1.5rem;
+      color: #43516a;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 0.75rem;
+      border: 1px solid #d5dbe5;
+      text-align: left;
+    }
+
+    th {
+      background: #f0f4fa;
+    }
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 7rem;
+      padding: 0.5rem;
+      border: 1px solid #aeb8c8;
+      border-radius: 4px;
+      font: inherit;
+    }
+
+    input[type="number"] {
+      min-width: 5rem;
+    }
+
+    button {
+      margin-top: 1rem;
+      padding: 0.65rem 1rem;
+      border: 0;
+      border-radius: 4px;
+      background: #2457a7;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #8c98ab;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body data-school-api-url="{{ url_for('get_school_rows') }}">
+  <h1>School</h1>
+  <p id="status" role="status" aria-live="polite">Loading school data…</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Grade</th>
+          <th scope="col">Section</th>
+          <th scope="col">Class teacher</th>
+          <th scope="col">Count</th>
+        </tr>
+      </thead>
+      <tbody id="school-rows"></tbody>
+    </table>
+  </div>
+  <button id="save-button" type="button" disabled>Save changes</button>
+
+  <script>
+    const isLocalFile = window.location.protocol === "file:";
+    if (isLocalFile) {
+      window.location.replace("http://127.0.0.1:5000/school.html");
+    }
+
+    const schoolApiUrl = document.body.dataset.schoolApiUrl;
+    const tableBody = document.querySelector("#school-rows");
+    const statusMessage = document.querySelector("#status");
+    const saveButton = document.querySelector("#save-button");
+    let hasUnsavedChanges = false;
+    let isSaving = false;
+
+    function setStatus(message) {
+      statusMessage.textContent = message;
+    }
+
+    async function readApiResponse(response) {
+      const body = await response.text();
+      let data;
+      try {
+        data = JSON.parse(body);
+      } catch {
+        const detail = body.trim().slice(0, 160);
+        const suffix = detail ? `: ${detail}` : "";
+        throw new Error(
+          `API returned a non-JSON response (${response.status})${suffix}`
+        );
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || `Request failed (${response.status}).`);
+      }
+      return data;
+    }
+
+    function createInput(value, field, type = "text") {
+      const input = document.createElement("input");
+      input.type = type;
+      input.dataset.field = field;
+      input.value = value ?? "";
+      input.required = true;
+      if (type === "number") {
+        input.min = "0";
+        input.step = "1";
+      }
+      return input;
+    }
+
+    function renderRows(rows) {
+      tableBody.replaceChildren();
+      rows.sort((a, b) => a.Grade.localeCompare(b.Grade, undefined, { numeric: true }));
+
+      for (const row of rows) {
+        const tableRow = document.createElement("tr");
+        tableRow.dataset.original = JSON.stringify(row);
+        const values = [
+          ["Grade", row.Grade, "text"],
+          ["Section", row.Section, "text"],
+          ["ClassTeacher", row.ClassTeacher, "text"],
+          ["Count", row.Count, "number"]
+        ];
+
+        for (const [field, value, type] of values) {
+          const cell = document.createElement("td");
+          cell.append(createInput(value, field, type));
+          tableRow.append(cell);
+        }
+
+        tableBody.append(tableRow);
+      }
+    }
+
+    async function refreshRows() {
+      if (hasUnsavedChanges || isSaving) {
+        return;
+      }
+
+      try {
+        const response = await fetch(schoolApiUrl);
+        const data = await readApiResponse(response);
+        if (!Array.isArray(data.rows)) {
+          throw new Error("API response did not contain a rows list.");
+        }
+        renderRows(data.rows);
+        setStatus("Live refresh every 5 seconds.");
+      } catch (error) {
+        setStatus(error.message);
+      }
+    }
+
+    tableBody.addEventListener("input", () => {
+      hasUnsavedChanges = true;
+      saveButton.disabled = false;
+      setStatus("Unsaved changes.");
+    });
+
+    saveButton.addEventListener("click", async () => {
+      const invalidInput = tableBody.querySelector(":invalid");
+      if (invalidInput) {
+        invalidInput.reportValidity();
+        return;
+      }
+
+      const rows = Array.from(tableBody.rows, (tableRow) => {
+        const original = JSON.parse(tableRow.dataset.original);
+        const updated = {};
+        for (const input of tableRow.querySelectorAll("input")) {
+          updated[input.dataset.field] =
+            input.type === "number" ? Number(input.value) : input.value.trim();
+        }
+        return { original, updated };
+      });
+
+      isSaving = true;
+      saveButton.disabled = true;
+      setStatus("Saving changes…");
+      try {
+        const response = await fetch(schoolApiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows })
+        });
+        const data = await readApiResponse(response);
+        if (!Array.isArray(data.rows)) {
+          throw new Error("API response did not contain a rows list.");
+        }
+        renderRows(data.rows);
+        hasUnsavedChanges = false;
+        setStatus("Changes saved. Live refresh every 5 seconds.");
+      } catch (error) {
+        setStatus(error.message);
+      } finally {
+        isSaving = false;
+        saveButton.disabled = !hasUnsavedChanges;
+      }
+    });
+
+    if (!isLocalFile) {
+      refreshRows();
+      window.setInterval(refreshRows, 5000);
+    }
+  </script>
+</body>
+</html>
