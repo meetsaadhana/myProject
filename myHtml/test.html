@@ -1,1 +1,120 @@
-hi
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saadhana</title>
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      font-family: Arial, sans-serif;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 10vw, 8rem);
+      position: relative;
+      z-index: 1;
+    }
+
+    .flower-shower {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .rain-shower {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .flower {
+      position: absolute;
+      top: -10vh;
+      left: var(--x);
+      font-size: var(--size);
+      opacity: 0.85;
+      animation: fall var(--duration) linear var(--delay) infinite;
+    }
+
+    .raindrop {
+      position: absolute;
+      top: -12vh;
+      left: var(--x);
+      width: 2px;
+      height: 10vh;
+      border-radius: 2px;
+      background: linear-gradient(transparent, rgba(80, 150, 255, 0.65));
+      animation: rain-fall var(--duration) linear var(--delay) infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(120vh) rotate(540deg);
+      }
+    }
+
+    @keyframes rain-fall {
+      to {
+        transform: translate(var(--drift), 120vh);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flower,
+      .raindrop {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="flower-shower" aria-hidden="true">
+    <span class="flower" style="--x: 5%; --size: 2rem; --duration: 8s; --delay: -2s;">🌸</span>
+    <span class="flower" style="--x: 14%; --size: 1.6rem; --duration: 10s; --delay: -7s;">🌼</span>
+    <span class="flower" style="--x: 23%; --size: 2.2rem; --duration: 9s; --delay: -4s;">🌺</span>
+    <span class="flower" style="--x: 32%; --size: 1.8rem; --duration: 11s; --delay: -9s;">🌷</span>
+    <span class="flower" style="--x: 41%; --size: 2rem; --duration: 8s; --delay: -5s;">🌸</span>
+    <span class="flower" style="--x: 50%; --size: 1.5rem; --duration: 10s; --delay: -1s;">🌼</span>
+    <span class="flower" style="--x: 59%; --size: 2.2rem; --duration: 9s; --delay: -6s;">🌺</span>
+    <span class="flower" style="--x: 68%; --size: 1.7rem; --duration: 11s; --delay: -3s;">🌷</span>
+    <span class="flower" style="--x: 77%; --size: 2rem; --duration: 8s; --delay: -7s;">🌸</span>
+    <span class="flower" style="--x: 86%; --size: 1.6rem; --duration: 10s; --delay: -4s;">🌼</span>
+    <span class="flower" style="--x: 95%; --size: 2.2rem; --duration: 9s; --delay: -8s;">🌺</span>
+  </div>
+  <div class="rain-shower" aria-hidden="true">
+    <span class="raindrop" style="--x: 2%; --duration: 1.2s; --delay: -0.2s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 6%; --duration: 1.4s; --delay: -0.8s; --drift: 3vw;"></span>
+    <span class="raindrop" style="--x: 10%; --duration: 1.1s; --delay: -0.5s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 14%; --duration: 1.3s; --delay: -1s; --drift: 4vw;"></span>
+    <span class="raindrop" style="--x: 18%; --duration: 1.2s; --delay: -0.7s; --drift: 3vw;"></span>
+    <span class="raindrop" style="--x: 22%; --duration: 1.4s; --delay: -0.3s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 26%; --duration: 1.1s; --delay: -0.9s; --drift: 3vw;"></span>
+    <span class="raindrop" style="--x: 30%; --duration: 1.3s; --delay: -0.4s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 34%; --duration: 1.2s; --delay: -1.1s; --drift: 4vw;"></span>
+    <span class="raindrop" style="--x: 38%; --duration: 1.4s; --delay: -0.6s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 42%; --duration: 1.1s; --delay: -0.1s; --drift: 3vw;"></span>
+    <span class="raindrop" style="--x: 46%; --duration: 1.3s; --delay: -0.8s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 50%; --duration: 1.2s; --delay: -0.5s; --drift: 4vw;"></span>
+    <span class="raindrop" style="--x: 54%; --duration: 1.4s; --delay: -1s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 58%; --duration: 1.1s; --delay: -0.7s; --drift: 3vw;"></span>
+    <span class="raindrop" style="--x: 62%; --duration: 1.3s; --delay: -0.3s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 66%; --duration: 1.2s; --delay: -0.9s; --drift: 4vw;"></span>
+    <span class="raindrop" style="--x: 70%; --duration: 1.4s; --delay: -0.4s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 74%; --duration: 1.1s; --delay: -1.1s; --drift: 3vw;"></span>
+    <span class="raindrop" style="--x: 78%; --duration: 1.3s; --delay: -0.6s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 82%; --duration: 1.2s; --delay: -0.1s; --drift: 4vw;"></span>
+    <span class="raindrop" style="--x: 86%; --duration: 1.4s; --delay: -0.8s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 90%; --duration: 1.1s; --delay: -0.5s; --drift: 3vw;"></span>
+    <span class="raindrop" style="--x: 94%; --duration: 1.3s; --delay: -1s; --drift: 2vw;"></span>
+    <span class="raindrop" style="--x: 98%; --duration: 1.2s; --delay: -0.7s; --drift: 4vw;"></span>
+  </div>
+  <h1>Saadhana</h1>
+</body>
+</html>
